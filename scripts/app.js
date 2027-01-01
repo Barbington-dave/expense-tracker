@@ -15,8 +15,13 @@ const expenseEl = document.getElementById("total-expense");
 let transactions = loadTransactions();
 
 function loadTransactions() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  return saved ? JSON.parse(saved) : [];
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+  } catch (error) {
+    console.error("Could not read saved transactions:", error);
+    return [];
+  }
 }
 
 function saveTransactions() {
@@ -41,6 +46,12 @@ function formatMoney(amount) {
 
 function render() {
   listEl.innerHTML = "";
+  transactions.sort((a, b) => b.date.localeCompare(a.date));
+
+  const emptyMessage = document.getElementById("empty-message");
+  if (emptyMessage) {
+    emptyMessage.hidden = transactions.length > 0;
+  }
 
   let totalIncome = 0;
   let totalExpense = 0;
@@ -124,6 +135,12 @@ form.addEventListener("submit", (event) => {
   saveTransactions();
   render();
   form.reset();
+  setTodayAsDefaultDate(); 
 });
 
+function setTodayAsDefaultDate() {
+  dateInput.value = new Date().toISOString().split("T")[0];
+}
+
+setTodayAsDefaultDate();
 render();
